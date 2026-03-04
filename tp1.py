@@ -48,4 +48,74 @@ def menu():
         print("6. Classer les etudiants par moyenne")
         print("7. Supprimer un étudiant")
         print("8. Quitter")
-        
+        choix = input("votre choix : ")
+
+        if choix == "1":
+            nom = input("Nom : ")
+            age = input("Age : ")
+            type_etu = input("Type (1=Etudiant, 2=EtudiantGI) : ")
+            email = input("Email (optionnel) : ") 
+            ville = input("Ville (optionnel) : ") 
+            infos = {} 
+            if email: infos["email"] = email
+            if ville: infos["ville"] = ville
+            if type_etu == "2":
+                niveau = input("Niveau : (par défaut GI2) ") or "GI2"
+                option = input("Option : ")
+                etudiants[nom] = EtudiantGI(nom, age, option=option, niveau=niveau, **infos)
+            else:
+                filiere = input("Filière : (par défaut GI) ") or "GI"
+                niveau = input("Niveau : (par défaut GI2) ") or "GI2"
+                etudiants[nom] = Etudiant(nom, age, filiere=filiere, niveau=niveau, **infos)
+            print("etudiant ajoute avec succes.")
+
+        elif choix == "2":
+            nom = input("Nom : ")
+            if nom not in etudiants:
+                print("aucun eleve ne correspond a ce nom")
+                continue
+            n = int(input("Nombre de notes : "))
+            notes = []
+            for i in range(n):
+                notes.append(float(input(f"Note {i+1} : ")))
+            etudiants[nom].ajouter_notes(*notes)
+            print("notes sauvegardées")
+
+        elif choix == "3":
+            for e in etudiants.values():
+                print(e)
+
+        elif choix == "4":
+            nom = input("Nom : ")
+            print(etudiants[nom] if nom in etudiants else "introuvable")
+
+        elif choix == "5":
+            avec_notes = [e for e in etudiants.values() if e.moyenne() is not None]
+            if not avec_notes:
+                print("aucun etudiant avec note enregistrée")
+                continue
+            moyennes = [e.moyenne() for e in avec_notes]
+            print(f"Moyenne generale : {sum(moyennes)/len(moyennes)}")
+            meilleur = max(avec_notes, key=lambda e: e.moyenne())
+            pire = min(avec_notes, key=lambda e: e.moyenne())
+            print(f"Meilleure moyenne : {meilleur.nom} ({meilleur.moyenne()})")
+            print(f"Pire moyenne : {pire.nom} ({pire.moyenne()})")
+
+        elif choix == "6":
+            classes = sorted(etudiants.values(), key=lambda e: e.moyenne() or 0, reverse=True)
+            for i, e in enumerate(classes, 1):
+                print(f"{i}. {e.nom} - {f'{e.moyenne():.2f}' if e.moyenne() else 'null'}")
+
+        elif choix == "7":
+            nom = input("Nom : ")
+            if nom in etudiants:
+                del etudiants[nom]
+                print("etudiant supprimé avec succes")
+            else:
+                print("etudiant introuvable")
+
+        elif choix == "8":
+            print("Au revoir")
+            break
+
+menu()
